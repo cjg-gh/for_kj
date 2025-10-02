@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Sincere Apology</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin: 0 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: #fce4ec;
+            color: #e91e63;
+        }
+
+        nav a.active {
+            background-color: #e91e63;
+            color: white;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 100px 20px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container {
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: #e91e63;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #e91e63;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: #555;
+        }
+
+        .flashcard-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            margin: 2rem auto;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(233, 30, 99, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07);
+            border-radius: 15px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, #e91e63 0%, #ad1457 100%);
+            color: white;
+        }
+
+        .flashcard-back {
+            background: white;
+            color: #333;
+            transform: rotateY(180deg);
+        }
+
+        /* Updated styles for better text display with larger font */
+        .flashcard-front .card-header {
+            font-size: 2rem; /* Increased from 1.8rem */
+            margin-bottom: 0.5rem;
+            text-align: center;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .flashcard-front .card-caption {
+            font-size: 1.2rem; /* Increased from 1rem */
+            text-align: center;
+            width: 100%;
+            font-style: italic;
+            margin-top: 1rem;
+        }
+
+        .flashcard-back .card-header {
+            font-size: 1.8rem; /* Added header for back side */
+            margin-bottom: 1rem;
+            text-align: center;
+            width: 100%;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .flashcard-back .card-content {
+            font-size: 1.15rem; /* Increased from 1rem */
+            line-height: 1.6;
+            width: 100%;
+            text-align: left;
+            overflow-y: auto;
+            max-height: 100%;
+            padding: 0.5rem;
+        }
+
+        .flashcard-nav {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 1rem;
+        }
+
+        .nav-btn {
+            background: #e91e63;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(233, 30, 99, 0.2), 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-btn:hover {
+            background: #c2185b;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #f8bbd9;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .flashcard-counter {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .heart {
+            color: #e91e63;
+            font-size: 1.5rem;
+            margin: 0 0.2rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.8);
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .flashcard-container {
+                height: 300px;
+            }
+            
+            nav li {
+                margin: 0 0.5rem;
+            }
+            
+            nav a {
+                font-size: 1rem;
+                padding: 0.4rem 0.8rem;
+            }
+            
+            .flashcard-front .card-header {
+                font-size: 1.7rem;
+            }
+            
+            .flashcard-back .card-header {
+                font-size: 1.5rem;
+            }
+            
+            .flashcard-back .card-content {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#us" class="nav-link">Us</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="active">
+            <div class="container">
+                <h1>First of all, I'm sorry</h1>
+                <p>I created this webpage because sometimes words alone aren't enough to express how truly sorry I am. I wanted to put in the effort to show you how much I appreciate us. I am not going to try and sugarcoat everything, I wanna be straight.</p>
+                <p>Please take a moment to explore this page and understand my feelings. Every word comes from the heart.</p>
+            </div>
+        </section>
+
+        <section id="us">
+            <div class="container">
+                <h2>Our Journey</h2>
+                <p>These cards represent moments and feelings I want to share with you.</p>
+                
+                <div class="flashcard-container">
+                    <div class="flashcard">
+                        <div class="flashcard-front">
+                            <div class="card-header">When We First Met</div>
+                            <div class="card-caption">Tap to reveal my thoughts</div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="card-header">Our First Meeting</div>
+                            <div class="card-content">I still remember the first time I saw you. Your smile lit up the room, and I knew there was something special about you.</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flashcard-nav">
+                    <button class="nav-btn" id="prev-btn">Previous</button>
+                    <button class="nav-btn" id="next-btn">Next</button>
+                </div>
+                
+                <div class="flashcard-counter">
+                    <span id="current-card">1</span> of <span id="total-cards">5</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="container">
+                <h2>Why I Made This</h2>
+                <p>I created this webpage to properly address my mistakes and the hurt I might cause, both you and me. I know I can't undo what happened, but I hope this gesture shows my sincerity and commitment to making things right.</p>
+                <p>Sometimes actions speak louder than words, and I wanted to put in the effort to create something meaningful for you baby.</p>
+                <p>You deserve honesty, respect, and genuine effort - and that's what I'm trying to give you through this.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Made with <span class="heart">❤️</span> and sincere apologies</p>
+    </footer>
+
+    <script>
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+            
+            // Set active section based on URL hash or default to home
+            function setActiveSection() {
+                const hash = window.location.hash || '#home';
+                
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                const activeSection = document.querySelector(hash);
+                const activeLink = document.querySelector(`a[href="${hash}"]`);
+                
+                if (activeSection) {
+                    activeSection.classList.add('active');
+                }
+                
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+            
+            // Smooth scroll to section
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    
+                    window.location.hash = targetId;
+                    
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    
+                    this.classList.add('active');
+                    
+                    setTimeout(() => {
+                        targetSection.classList.add('active');
+                    }, 100);
+                });
+            });
+            
+            // Handle browser back/forward buttons
+            window.addEventListener('hashchange', setActiveSection);
+            
+            // Initialize with home section active
+            setActiveSection();
+            
+            // Flashcard functionality
+            const flashcards = [
+                {
+                    frontHeader: "When We First Met",
+                    frontCaption: "Tap to reveal my thoughts",
+                    backHeader: "Our First Meeting",
+                    backContent: "I still remember the first time we started talking. It didn't mean much for me on the early days but as hours passed, we got closer."
+                },
+                {
+                    frontHeader: "What I Love About You",
+                    frontCaption: "Tap to see what I appreciate",
+                    backHeader: "What I Admire",
+                    backContent: "Your cheery, and active mood. Like, Ever since we started talking, that absence in my heart was fullfilled with something of YOU. And I'm scared to lose that."
+                },
+                {
+                    frontHeader: "My Mistake",
+                    frontCaption: "Tap to read my apology",
+                    backHeader: "My Sincere Apology",
+                    backContent: "I was thoughtless and didn't consider how much it would affect us in the near future. I didn't think this through, I was too fast. I fell in love with someone younger than me. I made mistakes as well on letting me see what's yours. I rushed things up. But who am I to blame? I just love you sooooo freaking much that not a day since we started talking, I always wanted to talk to you more. Be there with you more. Being able to hear your laughter, the giggles, the irritation when I make fun of you, the kisses. I want more of them. But you know why I'm saying this right? I don't wanna end up hurting us both at the end. The age gap, I don't want to bring you more trouble by involving yourself to a guy older than you. But please don't think I'm doing this because I want to ok? It's because I want what's best for you."
+                },
+                {
+                    frontHeader: "What You Mean to Me",
+                    frontCaption: "Tap to understand my feelings",
+                    backHeader: "You're Everything",
+                    backContent: "You bring so much joy and happiness in my life these past days and I know that I have taken this advantage for my gain. For someone that I can love without conditions. My looks, age, distance. You loved me for who I am. But understand that I'm doing this for you own sake, Kristine. Not for someone else's, nor whomever. This is for you. I WANT WHAT'S BEST FOR MY GIRL, MY BABY, MY LOVE. I LOVE, I LOVE YOU, I LOVE YOU. You've been the best girlfriend I had so far. You don't leave me on hang, you notice me, my efforts, understands my struggles. You spoil me, you even manage yourself for me, adjusting for me. That's why I love you so much Kristine. That's why I wanna end this with you. Not because I hate you, but because I love you. FREAKING MUCH."
+                },
+                {
+                    frontHeader: "My Promise",
+                    frontCaption: "Tap to see my commitment",
+                    backHeader: "My Vow to You",
+                    backContent: "I promise to learn from you, the US that we had. But, I don't know, it's kinda hard for me to let go of you, rather to give you to someone else who knows who. Might be a jerk or someone stupid that only wants you for your body. And that's why I promise to be with you still. I know there's no us anymore but I promise that I'll still hold you dear tightly. I will be there when you need me the most. I am here for you always my baby. Always.I love you Kristine. And I love you so. 🥰"
+                }
+            ];
+            
+            let currentCardIndex = 0;
+            const flashcardElement = document.querySelector('.flashcard');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const currentCardSpan = document.getElementById('current-card');
+            const totalCardsSpan = document.getElementById('total-cards');
+            
+            // Initialize total cards count
+            totalCardsSpan.textContent = flashcards.length;
+            
+            // Update flashcard content
+            function updateFlashcard() {
+                const card = flashcards[currentCardIndex];
+                const front = flashcardElement.querySelector('.flashcard-front');
+                const back = flashcardElement.querySelector('.flashcard-back');
+                
+                front.innerHTML = `
+                    <div class="card-header">${card.frontHeader}</div>
+                    <div class="card-caption">${card.frontCaption}</div>
+                `;
+                back.innerHTML = `
+                    <div class="card-header">${card.backHeader}</div>
+                    <div class="card-content">${card.backContent}</div>
+                `;
+                
+                // Reset card to front
+                flashcardElement.classList.remove('flipped');
+                
+                // Update counter
+                currentCardSpan.textContent = currentCardIndex + 1;
+                
+                // Update button states
+                prevBtn.disabled = currentCardIndex === 0;
+                nextBtn.disabled = currentCardIndex === flashcards.length - 1;
+            }
+            
+            // Flip card on click
+            flashcardElement.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+            
+            // Navigation buttons
+            prevBtn.addEventListener('click', function() {
+                if (currentCardIndex > 0) {
+                    currentCardIndex--;
+                    updateFlashcard();
+                }
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                if (currentCardIndex < flashcards.length - 1) {
+                    currentCardIndex++;
+                    updateFlashcard();
+                }
+            });
+            
+            // Swipe functionality for mobile
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            flashcardElement.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            flashcardElement.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                
+                if (touchEndX < touchStartX - swipeThreshold) {
+                    // Swipe left - next card
+                    if (currentCardIndex < flashcards.length - 1) {
+                        currentCardIndex++;
+                        updateFlashcard();
+                    }
+                }
+                
+                if (touchEndX > touchStartX + swipeThreshold) {
+                    // Swipe right - previous card
+                    if (currentCardIndex > 0) {
+                        currentCardIndex--;
+                        updateFlashcard();
+                    }
+                }
+            }
+            
+            // Initialize first flashcard
+            updateFlashcard();
+        });
+    </script>
+</body>
+</html>
